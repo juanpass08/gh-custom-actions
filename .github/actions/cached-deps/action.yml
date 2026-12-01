@@ -1,16 +1,22 @@
 name: 'Get and Cache dependencies'
 description: 'Get the dependencies (via npm) and cache them'
+inputs:
+  catching:
+    description: 'Wheter to cache dependencies or not' 
+    required: false
+    default: 'true'
 runs:
   using: 'composite'
   steps:
     - name: Cache dependencies
+      if: inputs.catching == 'true'
       id: cache
       uses: actions/cache@v6
       with:
         path: node_modules
         key: deps-node-modules-${{ hashFiles('**/package-lock.json') }}
     - name: Install dependencies
-      if: steps.cache.outputs.cache-hit!='true'
+      if: steps.cache.outputs.cache-hit != 'true' || inputs.catching != 'true'
       run: npm ci 
       shell: bash
   
